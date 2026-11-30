@@ -1,4 +1,4 @@
-const CACHE = 'arabic-verb-lab-f030bd636e19-pwa8';
+const CACHE = 'arabic-verb-lab-f030bd636e19-pwa9';
 const ROOT = new URL('./', self.location.href).href;
 const FILES = ['index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'].map(x=>new URL(x,ROOT).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));

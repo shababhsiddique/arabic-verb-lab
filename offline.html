@@ -1994,6 +1994,7 @@ function renderHome(){
   const teach="";
   const quick=`<div class="qgrid">${teach}${ord.map(k=>TL[k]).join("")}
     <button class="qtile wide" data-b="99" style="--c:#C8A24A"><i>🎲</i><b>দ্রুত অনুশীলন শুরু করুন</b><small>${CRS[COURSE].t} — সব ফে'ল মিশিয়ে</small></button>
+    <button class="qtile wide" data-tree="1" style="--c:#4f8a6f"><i>🌳</i><b>শব্দবৃক্ষ — শব্দ পরিবার</b><small>এক ধাতু থেকে ফে'ল, মাসদার, ইসমে ফায়েল-মাফউল ও প্রচলিত শব্দ</small></button>
     <button class="qtile wide" data-bdopen="" style="--c:#a8741a"><i>📒</i><b>ছবি দেখে আরবি শিখি</b><small>১০ অধ্যায় · ছবি, উচ্চারণ, খেলা ও পরীক্ষা</small></button>
   </div>`;
   const lsnBd=(()=>{const L={};VERBS.forEach((v,i)=>(v.bl||[]).forEach(c=>{(L[c]=L[c]||[]).push(i)}));return `<div class="sech">📒 ছবি দেখে আরবি শিখি — অধ্যায়ভিত্তিক ফে'ল অনুশীলন</div><div class="lsnrow">${Object.keys(L).map(Number).sort((a,b)=>a-b).map(c=>{const s2=L[c].filter(i=>S.seen[i]).length;return `<button class="lsn" data-b="${9000+c}"><b>${LSN(9000+c)}</b><small>${BN(L[c].length)}টি ফে'ল</small><div class="prog"><i style="width:${Math.round(s2/L[c].length*100)}%"></i></div></button>`}).join("")}</div>`})();
@@ -2080,13 +2081,13 @@ function rLearn(){
       <div class="mini"><span class="enl">🇬🇧 ${v.en} · </span>মাসদার</div>
       <div class="forms">${FL.map(([k,l,b],j)=>`<div class="fm ${j+1>revealN?"hide":""}" data-k="${k}"><div class="lb">${l}<small>${b}</small></div><div class="v ar">${ainMark(v[k],k)}</div></div>`).join("")}</div>
       ${PREF.easyx?easyForms(v):""}
-      ${v.s?`<div class="sent" id="sent"><div class="ar line">${words(v.s,v.w)}</div><div class="bn">${v.sb}</div><div class="trn"><span>🇬🇧 ${v.se}</span></div></div>`:`<div class="sent" id="sent" style="display:none"><div class="line"></div></div>`}${qxHTML(v)}
+      ${famHTML(v)}${v.s?`<div class="sent" id="sent"><div class="ar line">${words(v.s,v.w)}</div><div class="bn">${v.sb}</div><div class="trn"><span>🇬🇧 ${v.se}</span></div></div>`:`<div class="sent" id="sent" style="display:none"><div class="line"></div></div>`}${qxHTML(v)}
       ${v.bl?`<div class="mini mlline">📒 ছবি দেখে আরবি শিখি: ${v.bl.map(c=>LSN(9000+c)).join("، ")}</div>`:""}${v.ml?`<div class="mini mlline">📗 মদীনা আরাবিক রিডার: ${v.ml.map(LSN).join("، ")}${v.ext?" · (আপনার কোর্স-বইয়ের বাইরে)":""}</div>`:""}
       <div class="usew">${useHTML(v)}</div>
       <div class="sag" id="lsag"><div class="mini">📜 সরফে সগীর</div><div class="ar">${saghir(v)}</div></div>
       <div class="silaw">${silaHTML(v)}</div>
       <div class="talw">${learnTaalil(v)}</div>
-      <div class="ctrl ltree"><button class="btn ghost" id="ltree">🌳 এই ধাতুর শব্দ পরিবার <span class="ar">(${rootDisp(rootOfV(v))})</span></button></div>
+      
       ${v.fix?`<div class="fix">📝 <b>${v.fix.startsWith("NOTE")?"নোট":"বই-সংশোধন"}:</b> ${v.fix.replace(/^(FIX|NOTE): /,"")}</div>`:""}
     </div>
   </div>
@@ -3840,7 +3841,7 @@ const SRPART=new Set(["لا","لم","لن","ما","قد","سوف","هل","ان",
 function srLab(k,i){const a=ABK[k];if(!a)return"";let sg="";
   if(a.lab)sg=(a.lab[i]||[])[1]||"";else if(a.noun)sg=(NSIG[i]||[])[1]||"";else sg=(SIG[i]||[])[1]||"";
   return a.bn+(sg?" · "+sg:"")}
-function srHi(t,q){t=SRESC(t);if(!q)return t;const i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return t;return t.slice(0,i)+"<mark>"+t.slice(i,i+q.length)+"</mark>"+t.slice(i+q.length)}
+function srHi(t,q){t=SRESC(t);if(!q)return t;const i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return t;let a=i,z=i+q.length;const W=/[^\s,;/()।.\-–—]/;while(a>0&&W.test(t[a-1]))a--;while(z<t.length&&W.test(t[z]))z++;return t.slice(0,a)+"<mark>"+t.slice(a,z)+"</mark>"+t.slice(z)}
 function srLev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];
   for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>max)return max+1;p=c}return p[b.length]}
 let SRREC=[];try{SRREC=JSON.parse(localStorage.getItem("vlabsrh")||"[]")}catch(e){}
@@ -3893,7 +3894,8 @@ function doSearch(q){
     sug.sort((a,b)=>a[0]-b[0]);{const seen=new Set();sug=sug.filter(x=>{const k=x[2]||x[1].p;if(seen.has(k))return false;seen.add(k);return true})}sug=sug.slice(0,6);
     T.innerHTML="";R.innerHTML=`<div class="srcard srnone"><div class="srbig">🧐</div><b>«${SRESC(q)}» — কোনো মিল পাওয়া যায়নি</b><small>বানান মিলিয়ে দেখুন, হরকত বাদ দিন, অথবা অন্য রূপ লিখুন (মাযী, মুদারি, মাসদার বা মূল ধাতু)।</small>
       ${sug.length?`<div class="srh" style="margin-top:12px"><b>আপনি কি এগুলো খুঁজছেন?</b></div><div class="srchips">${sug.map(([d,v,w])=>`<button data-srq="${SRESC(isAr?(w||v.p):v.bn)}" class="${isAr?"ar":""}">${isAr?(w||v.p):SRESC(v.bn)}</button>`).join("")}</div>`:""}</div>`;return}
-  T.innerHTML=`<div class="srhint">${out.length?`<b>${BNd(out.length)}</b>টি ফে'ল`:""}${out.length&&bres.length?" ও ":""}${bres.length?`«ছবি দেখে আরবি শিখি»-তে <b>${BNd(bres.length)}</b>টি শব্দ/বাক্য`:""} পাওয়া গেছে${rootQ&&out.some(o=>o[2]==="মূল ধাতু")?` · মূল ধাতু <span class="ar">${[...rootQ].join(" ")}</span>`:""}</div>`;
+  T.innerHTML=`<div class="srhint">${out.length?`<b>${BNd(out.length)}</b>টি ফে'ল`:""}${out.length&&bres.length?" ও ":""}${bres.length?`«ছবি দেখে আরবি শিখি»-তে <b>${BNd(bres.length)}</b>টি শব্দ/বাক্য`:""} পাওয়া গেছে${rootQ&&out.some(o=>o[2]==="মূল ধাতু")?` · মূল ধাতু <span class="ar">${[...rootQ].join(" ")}</span> <button class="srlink srtree" data-rtree="${ALLV.indexOf(out.find(o=>o[2]==="মূল ধাতু")[1].v)}">🌳 শব্দ পরিবার দেখুন</button>`:""}</div>`;
+  T.querySelectorAll("[data-rtree]").forEach(b=>b.onclick=()=>{const v=ALLV[+b.dataset.rtree];sfx("pop");srRemember(q);openVerb(v.p,v);try{openTree(rootOfV(v))}catch(e){}});
   const tagW=(why,fm)=>why==="form"&&fm&&fm.length?fm.map(([k,i,w])=>`<span class="srtag frm"><span class="ar">${w}</span> = ${srLab(k,i)}</span>`).join(""):why?`<span class="srtag frm">${why}</span>`:"";
   const CI={aj:"📘",md:"📗",bd:"📒"};
   const row=([sc,x,why,fm],j)=>{const v=x.v,inC=VERBS.includes(v),B=BABS[v.b]||{},hq=isAr?"":toks[0]||"";
@@ -3908,16 +3910,17 @@ function doSearch(q){
   if(best){const v=best[1].v,B=BABS[v.b]||{};
     html+=`<div class="srbest" style="--bc:${B.c||"#2E6B5E"};--bl:${B.cl||"#EAF4F0"}"><div class="srbt"><span>⭐ সেরা মিল</span>${tagW(best[2],best[3])}</div>
       <div class="srbm"><img src="${IMG(v)}" alt=""><div><div class="ar srbig2">${v.p} – ${v.u}</div><div class="ar srsub">${[v.a,v.n,v.m].filter(Boolean).join(" · ")}</div><b>${SRESC(v.bn)}</b>${v.en?` <small>· ${SRESC(v.en)}</small>`:""}<div class="srtags"><span class="srtag">${SRESC(B.bn||"")}</span>${v.k?`<span class="srtag ar">${v.k}</span>`:""}</div></div></div>
-      <div class="srba"><button class="btn" data-bopen="${ALLV.indexOf(v)}">📖 খুলুন</button><button class="btn ghost" data-bbahth="${ALLV.indexOf(v)}">🧮 বহছ ও সিগাহ</button><button class="btn ghost srsp" data-say="${SRESC(v.p+" ، "+v.u+" ، "+(v.m||""))}">🔊 শুনুন</button></div></div>`}
+      <div class="srba"><button class="btn" data-bopen="${ALLV.indexOf(v)}">📖 খুলুন</button><button class="btn ghost" data-bbahth="${ALLV.indexOf(v)}">🧮 বহছ ও সিগাহ</button><button class="btn ghost" data-btree="${ALLV.indexOf(v)}">🌳 শব্দ পরিবার</button><button class="btn ghost srsp" data-say="${SRESC(v.p+" ، "+v.u+" ، "+(v.m||""))}">🔊 শুনুন</button></div></div>`}
   const rest=best?out.slice(1):out;
   if(rest.length)html+=(best?`<div class="srsec2">অন্যান্য মিল</div>`:"")+rest.slice(0,SRLIMIT).map(row).join("");
-  if(bres.length)html+=`<div class="srsec">📒 ছবি দেখে আরবি শিখি — শব্দ ও বাক্য</div>`+bres.slice(0,SRLIMIT).map(([sc,x])=>`<div class="sri srbd" role="button" tabindex="0" data-bc="${x[0]}" data-bi="${x[1]}"><span class="srbab bdch">${BNd(x[0])}</span><div class="srbn"><b>${srHi(x[3],isAr?"":toks[0])}</b><small><span class="ar">${x[4]}</span> — ${SRESC(x[5])}</small></div><div class="srar ar"><span>${x[2]}</span><small>অধ্যায় ${BNd(x[0])}</small></div></div>`).join("");
+  if(bres.length)html+=`<div class="srsec">📒 ছবি দেখে আরবি শিখি — শব্দ ও বাক্য</div>`+bres.slice(0,SRLIMIT).map(([sc,x])=>`<div class="sri srbd" role="button" tabindex="0" data-bc="${x[0]}" data-bi="${x[1]}"><span class="srbab bdch">${BNd(x[0])}</span><div class="srbn"><b>${srHi(x[3],isAr?"":toks[0])}</b>${x[4]?`<div class="srsent ar" dir="rtl">${x[4]}</div>`:""}${x[5]?`<small class="srsbn">${srHi(x[5],isAr?"":toks[0])}</small>`:""}</div><div class="srar ar"><span>${x[2]}</span><small>অধ্যায় ${BNd(x[0])}</small></div></div>`).join("");
   if(rest.length>SRLIMIT||bres.length>SRLIMIT)html+=`<button class="srmore" id="srMore">আরও ফলাফল দেখুন ↓</button>`;
   R.innerHTML=html;
   const openV=(vi,bah)=>{sfx("pop");srRemember(q);const v=ALLV[vi];openVerb(v.p,v);if(bah){try{bv=VERBS.indexOf(v);tab="bahth";renderTabs();render()}catch(e){}}};
   R.querySelectorAll(".sri[data-p]").forEach(b=>b.onclick=e=>{if(e.target.closest(".srsp"))return;openV(+b.dataset.vi)});
   R.querySelectorAll("[data-bopen]").forEach(b=>b.onclick=()=>openV(+b.dataset.bopen));
   R.querySelectorAll("[data-bbahth]").forEach(b=>b.onclick=()=>openV(+b.dataset.bbahth,1));
+  R.querySelectorAll("[data-btree]").forEach(b=>b.onclick=()=>{const v=ALLV[+b.dataset.btree];openV(+b.dataset.btree);try{openTree(rootOfV(v))}catch(e){}});
   R.querySelectorAll(".srsp").forEach(b=>b.onclick=e=>{e.stopPropagation();try{stopSpeak();speak(b.dataset.say,null,b)}catch(_){}});
   R.querySelectorAll(".srbd").forEach(b=>b.onclick=()=>{sfx("pop");srRemember(q);closeSearch();openBidaya(+b.dataset.bc,+b.dataset.bi)});
   R.querySelectorAll(".sri").forEach(b=>b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}}));
@@ -3941,6 +3944,13 @@ function doSearch(q){
     if(b.dataset.del){if(a===z&&a>0)I.setRangeText("",a-1,a,"end");else I.setRangeText("",a,z,"end")}else I.setRangeText(b.dataset.ch,a,z,"end");
     I.dispatchEvent(new Event("input"))});
 })();
+
+/* ===== শব্দ পরিবার — হাতের কাছে ===== */
+function famHTML(v){let r="",R=null;try{r=rootOfV(v);R=buildRoots()[r]}catch(e){}
+  const me=VERBS.indexOf(v);const W=(R?R.words:[]).filter(w=>!(w.vi===me&&/^ফে/.test(w.t||""))).slice(0,10);
+  return `<div class="fam"><div class="famh"><b>🌳 শব্দ পরিবার</b><span class="ar famr">${r?rootDisp(r):""}</span><button class="famall" id="ltree" type="button">সব দেখুন ›</button></div>${W.length?`<div class="famrow">${W.map(w=>`<button class="famw" type="button" data-say="${SRESC(w.w)}"><span class="ar">${w.w}</span><small>${SRESC(String(w.bn||"").split(/[,(]/)[0].trim())}</small><i>${SRESC(String(w.t||"").split(" · ")[0])}</i></button>`).join("")}</div>`:`<div class="mini">এই ধাতুর আর কোনো শব্দ এখনো তালিকায় নেই — «সব দেখুন» থেকে অন্য ধাতু দেখুন</div>`}</div>`}
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".famw");if(w){try{stopSpeak();speak(w.dataset.say)}catch(_){}return}
+  const t=e.target.closest&&e.target.closest("[data-tree]");if(t){try{sfx("pop")}catch(_){}openTree()}});
 
 function openVerb(p,exact){const vi=VERBS.findIndex(v=>exact?v===exact:v.p===p);
   if(vi<0){if(COURSE==="all")return;switchCourse("all");return openVerb(p,exact)}
@@ -4378,7 +4388,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 6px;border:1px solid #C9D1D6
 #srch .sri.srbd{grid-template-columns:38px minmax(0,1fr) minmax(90px,max-content);grid-template-areas:"bab bn ar"}
 .srsp{flex:none;width:38px;height:38px;border-radius:50%;background:#f1f4f3;border:0;font-size:16px}
 .srsp.playing{background:#2E6B5E;color:#fff}
-mark{background:#fde9a8;color:inherit;border-radius:3px;padding:0 1px}
+mark{background:linear-gradient(transparent 58%,#fbe3a0 58%);color:inherit;padding:0}
 .srbest{background:var(--card);border:1.5px solid var(--bc,#2E6B5E);border-radius:20px;padding:14px;box-shadow:0 8px 22px rgba(40,50,45,.10);background-image:linear-gradient(135deg,var(--bl,#EAF4F0),transparent 60%)}
 .srbest.kf{box-shadow:0 0 0 3px rgba(200,162,74,.55),0 8px 22px rgba(40,50,45,.12)}
 .srbt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;color:var(--bc,#2E6B5E);font-size:13.5px}
@@ -4395,6 +4405,11 @@ body.dark #srch .srar,body.dark .srbig2{color:#a8dccb}body.dark kbd{background:#
 body.dark mark{background:#6b5a1e}
 @media (max-width:560px){#srch .sri{grid-template-columns:38px minmax(0,1fr) 38px;grid-template-areas:"bab ar sp" "bab bn bn"}#srch .sri.srbd{grid-template-columns:38px minmax(0,1fr);grid-template-areas:"bab ar" "bab bn"}#srch .sri>.srbab{align-self:start;margin-top:6px}#srch .srar>span{white-space:normal}.srexrow>span{min-width:auto;width:100%}.srbig2{font-size:26px}}
 #srch .srbab{height:38px!important;max-height:38px;align-self:center!important}@media (max-width:560px){#srch .srbab{align-self:start!important}}
+
+.srsent{font-size:19px;line-height:1.9;color:#2b3a36;text-align:right;margin:4px 0 0}
+.srsbn{display:block;color:var(--muted);font-size:13px;line-height:1.5}
+.srtree{color:#2E6B5E!important;font-weight:700}
+body.dark .srsent{color:var(--ink)}
 
 /* ================= CLEAN UI v3 ================= */
 :root{--bg:#f4f6f5;--line:#e3e9e6;--sh:0 1px 2px rgba(20,45,38,.04),0 4px 14px rgba(20,45,38,.05);--r:16px}
@@ -4487,6 +4502,23 @@ body.dark .hsearch{background:#22302c;color:#b9c8c3}
 .training-grid .qtile b{white-space:nowrap}
 .forms .fm .lb{display:flex!important;flex-direction:column;align-items:center;line-height:1.7!important;gap:5px}
 .forms .fm .lb small{display:block!important;line-height:1.25!important;margin:0!important;position:static!important}
+
+/* ===== word family strip ===== */
+.fam{margin:12px 0 6px;padding:12px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#EAF4F0,var(--card) 70%)}
+.famh{display:flex;align-items:center;gap:10px}
+.famh b{font-size:15px;color:#2E6B5E}
+.famr{font-size:18px;color:#7a5a12;background:#FBF6E9;border:1px solid #ecdcae;border-radius:999px;padding:0 10px;line-height:1.7}
+.famall{margin-left:auto;background:#2E6B5E;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 13px var(--fbn);cursor:pointer}
+.famrow{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.famw{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:92px;max-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;cursor:pointer;box-shadow:0 2px 6px rgba(20,45,38,.05)}
+.famw:hover{border-color:#2E6B5E}
+.famw .ar{font-size:21px;line-height:1.7;color:#1d4a40;white-space:nowrap}
+.famw small{font-size:12px;color:var(--ink);text-align:center;line-height:1.35}
+.famw i{font-style:normal;font-size:10.5px;color:var(--muted);margin-top:2px}
+body.dark .fam{background:var(--card)}body.dark .famw .ar{color:#a8dccb}body.dark .famr{background:#3a3220;border-color:#5a4a26;color:#e2c27a}
+@media (min-width:760px){.hpg[data-pg="home"] .qgrid{grid-template-columns:repeat(3,1fr)!important}}
+.fam{width:100%;max-width:100%;min-width:0;box-sizing:border-box;contain:inline-size;overflow:hidden}
+.famrow{max-width:100%}
 </style>
 <script id="nav-dock-v2-js">
 (function(){var nav=document.getElementById('bnav');if(!nav)return;
