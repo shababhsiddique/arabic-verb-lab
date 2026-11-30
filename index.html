@@ -4199,5 +4199,56 @@ const queue=new Set();let scheduled=false;const obs=new MutationObserver(ms=>{fo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-training]');if(!b)return;const k=b.dataset.training,scope=+document.getElementById('trainingScope').value;openBab(scope,'training');tab=k; if(k==='oral')ov=null;renderTabs();render();scrollTo(0,0)});
 </script>
 <script id="pwa-registration">if ('serviceWorker' in navigator && window.isSecureContext) { window.addEventListener('load', function(){navigator.serviceWorker.register('./sw.js').catch(function(e){console.warn('Offline setup:',e)});}); }</script>
+<style id="nav-dock-v2">
+/* ভাসমান নিচের মেন্যুবার — গোল কোণা, স্লাইডিং হাইলাইট, কোর্সের রঙে */
+@media screen{
+:root{--dock-h:66px;--dock-gap:10px}
+body{padding-bottom:calc(var(--dock-h) + var(--dock-gap) + env(safe-area-inset-bottom) + 18px)!important}
+#toast{bottom:calc(var(--dock-h) + var(--dock-gap) + env(safe-area-inset-bottom) + 14px)!important}
+.bnav{left:12px!important;right:12px!important;bottom:calc(var(--dock-gap) + env(safe-area-inset-bottom))!important;
+ height:var(--dock-h)!important;max-width:560px;margin:0 auto;padding:6px!important;border-radius:24px!important;
+ background:rgba(255,255,255,.95)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5)!important;
+ border:1px solid rgba(23,70,56,.09)!important;box-shadow:0 14px 34px -10px rgba(14,48,38,.32),0 2px 8px rgba(14,48,38,.07)!important;
+ display:flex!important;align-items:stretch;justify-content:space-between!important;isolation:isolate}
+.bnav .bnav-ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:18px;z-index:0;pointer-events:none;opacity:0;
+ background:linear-gradient(140deg,var(--k2,#2E6B5E),var(--k1,#1d5446));
+ box-shadow:0 6px 16px -6px color-mix(in srgb,var(--k1,#1d5446) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.22)}
+.bnav.ready .bnav-ind{transition:transform .42s cubic-bezier(.34,1.3,.5,1),width .42s cubic-bezier(.34,1.3,.5,1),opacity .2s}
+.bnav button{position:relative;z-index:1;flex:1 1 0!important;max-width:none!important;min-height:0!important;height:100%;
+ border-radius:18px!important;background:none!important;gap:3px!important;color:#6d7d77!important;font-weight:600!important;
+ transition:color .25s,transform .14s!important}
+.bnav button i{width:30px!important;height:26px!important;background:none!important;border-radius:0!important;animation:none!important}
+.bnav button i::before{width:22px!important;height:22px!important;transition:transform .3s cubic-bezier(.34,1.5,.5,1)}
+.bnav button span{font-size:11.5px!important;line-height:1.1;letter-spacing:.1px}
+.bnav button.on{color:#fff!important;font-weight:700!important}
+.bnav button.on i::before{transform:translateY(-1px) scale(1.08)}
+.bnav button:not(.on):hover{color:var(--k1,#1d5446)!important}
+.bnav button:active{transform:scale(.94)!important}
+body.bnen .bnav button::after{font-size:9px;opacity:.7}
+/* হোম ছাড়া অন্য পাতায় (কোনো বাটন সক্রিয় নেই) */
+.bnav:not(:has(button.on)) .bnav-ind{opacity:0!important}
+/* ডার্ক মোড */
+body.dark .bnav{background:rgba(20,30,27,.95)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:0 14px 34px -10px rgba(0,0,0,.6)!important}
+body.dark .bnav button{color:#9db3ab!important}
+body.dark .bnav button.on{color:#fff!important}
+body.dark .bnav button:not(.on):hover{color:#d6eee4!important}
+/* শান্ত মোড / কম অ্যানিমেশন */
+body.calm .bnav.ready .bnav-ind,body.calm .bnav button i::before{transition:none!important}
+@media (prefers-reduced-motion:reduce){.bnav.ready .bnav-ind,.bnav button i::before{transition:none!important}}
+/* বড় স্ক্রিনে মাঝখানে */
+@media (min-width:700px){.bnav{left:50%!important;right:auto!important;width:520px;transform:translateX(-50%)}}
+}
+</style>
+<script id="nav-dock-v2-js">
+(function(){var nav=document.getElementById('bnav');if(!nav)return;
+ var ind=document.createElement('span');ind.className='bnav-ind';ind.setAttribute('aria-hidden','true');nav.insertBefore(ind,nav.firstChild);
+ function place(){var b=nav.querySelector('button.on');if(!b||!b.offsetWidth){ind.style.opacity=0;return}
+  ind.style.opacity=1;ind.style.width=b.offsetWidth+'px';ind.style.transform='translateX('+b.offsetLeft+'px)';
+  nav.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-current',x===b?'page':'false')})}
+ new MutationObserver(place).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+ addEventListener('resize',place);place();
+ requestAnimationFrame(function(){requestAnimationFrame(function(){nav.classList.add('ready')})});
+})();
+</script>
 </body>
 </html>
